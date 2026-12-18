@@ -4,7 +4,7 @@ INTERFACE_MODE=""
 JOB=""
 PORT=""
 BAUD_RATE=""
-PROJECT_DIR="/home/ahmetnuman/Documents/Okul_Yedek/Linux_Araclari_ve_Kabuk_Programlama/Proje/uart-device-scanner"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 parameter_check(){
 	if [ $# -eq 0 ]
@@ -42,19 +42,6 @@ parameter_check(){
 	done
 }
 
-navigate_cli(){
-	case "$JOB" in 
-		scan) 
-			ls /dev/ttyUSB* /dev/ttyACM*;;
-		info)
-			#! burada stty çağrıları yapılacak.
-			;;
-		add_cron)
-			(crontab -l 2> /dev/null ; echo "*/1 * * * * $PROJECT_DIR/src/device_scanner.sh -cli -scan") | crontab - ;;
-		delete_cron)
-			crontab -l 2> /dev/null | grep -v "device_scanner.sh" | crontab - ;;
-	esac
-}
 
 
 
