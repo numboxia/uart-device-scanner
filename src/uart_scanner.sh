@@ -6,6 +6,12 @@ PORT=""
 BAUD_RATE=""
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+source "$PROJECT_DIR/stty.sh"
+source "$PROJECT_DIR/cli.sh"
+source "$PROJECT_DIR/tui.sh"
+source "$PROJECT_DIR/gui.sh"
+
+
 parameter_check(){
 	if [ $# -eq 0 ]
 	then
@@ -41,6 +47,17 @@ parameter_check(){
 		esac
 	done
 }
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+	parameter_check "$@"
+
+	case "$INTERFACE_MODE" in
+		cli) navigate_cli ;;
+		tui) navigate_tui ;;
+		gui) navigate_gui ;;
+		*) echo "Error: Specify -cli, -tui, or -gui." >&2; exit 1 ;;
+	esac
+fi
 
 
 
