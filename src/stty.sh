@@ -22,7 +22,7 @@ do_info() {
 	fi
 	if [[ ! -r "$port" || ! -w "$port" ]]; then
 		echo "Error: Permission denied for '$port'." >&2
-		echo "Check that '$USER' is in 'dialout' (Pardus)." >&2
+		echo "Check that '$USER' is in 'dialout' group." >&2
 		return 1
 	fi
 
@@ -56,10 +56,13 @@ do_info() {
 			echo >&2
 
 			printf '%s\r' "$user" >&3
-			reply="$(read_port)"
+			reply="$(read_port 2)"
 			if [[ "$reply" =~ [Pp]assword:[[:space:]]*$ ]]; then
 				printf '%s\r' "$pass" >&3
-				reply="$(read_port 2)"
+				reply="$(read_port 3)"
+			elif [[ -z "$reply" ]]; then
+				echo "Error: Timed out waiting after username on '$port'." >&2
+				exit 1
 			fi
 
 			if [[ "$reply" =~ [Ll]ogin\ incorrect|[Ll]ogin:[[:space:]]*$ ]]; then
@@ -70,18 +73,17 @@ do_info() {
 		fi
 
 		printf 'uname -s\r' >&3
-		reply="$(read_port)"
-		if ! printf '%s\n' "$reply" | grep -q '^Linux$'; then
+		reply="$(read_port 2)"
+		if ! printf '%s\n' "$reply" | tr '\r' '\n' | LC_ALL=C sed $'s|\x1b\\[[0-9;?]*[ -/]*[@-~]||g' | grep -q '^Linux$'; then
 			echo "Error: No Linux shell detected on '$port' (non-Linux device or wrong baud rate)." >&2
 			exit 1
 		fi
 
 		# 6. Collect and print system info
-		printf 'grep PRETTY_NAME /etc/os-release; uname -srm; hostname; free -h; df -h /\r' >&3
-		read_port
+		printf 'grep PRETTY_NAME /etc/os-release; uname -srm; hostname; whoami; free -h; df -h -x tmpfs -x devtmpfs; lsblk -o NAME,SIZE,TYPE,MOUNTPOINT\r' >&3
+		read_port 2 | tr '\r' '\n' | LC_ALL=C sed $'s|\x1b\\[[0-9;?]*[ -/]*[@-~]||g'
 		echo
 
 		[[ "$did_login" -eq 1 ]] && printf 'exit\r' >&3
 	)
 }
-
