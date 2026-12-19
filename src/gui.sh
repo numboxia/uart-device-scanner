@@ -75,9 +75,3 @@ navigate_gui() {
                 --width=560 --height=360 || true
     done
 }
-
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
-    source "$SCRIPT_DIR/parameter_checker.sh"
-    navigate_gui
-fi
