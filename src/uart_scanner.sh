@@ -5,6 +5,12 @@ JOB=""
 PORT=""
 BAUD_RATE=""
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_FILE="${LOG_FILE:-$PROJECT_DIR/../logs/scanner.log}"
+
+log_msg() {
+	mkdir -p "$(dirname "$LOG_FILE")"
+	printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE"
+}
 
 source "$PROJECT_DIR/stty.sh"
 source "$PROJECT_DIR/cli.sh"
@@ -42,7 +48,8 @@ parameter_check(){
 				BAUD_RATE="$2"
 				shift 2;;
 			*)
-				echo "Error: Unknown parameter" >&2
+			    echo "Error: Specify -cli, -tui, or -gui." >&2
+				log_msg "Error: Specify -cli, -tui, or -gui."
 				exit 1;;
 		esac
 	done
